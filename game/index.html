@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When the Mountain Calls — an ASCII roguelike</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #10131a; }
+  body { font-family: "IBM Plex Mono", "Cascadia Mono", Consolas, "Courier New", monospace; color: #e8e4d8; }
+  #game { display: flex; height: 100vh; box-sizing: border-box; padding: 14px; gap: 14px; }
+  #left { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+  #map {
+    margin: 0; flex: 1 1 auto; background: #0a0d13; border: 1px solid #2c3448;
+    padding: 10px 12px; font-size: 19px; line-height: 1.28; letter-spacing: 1px;
+    white-space: pre; overflow: hidden; user-select: none;
+  }
+  #caption { margin-top: 8px; font-size: 13px; color: #9aa3b2; }
+  #side {
+    flex: 0 0 430px; background: #181d29; border: 1px solid #2c3448;
+    padding: 14px 16px; overflow-y: auto; font-size: 14px; line-height: 1.5;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  #side h1 { margin: 0; font-size: 21px; letter-spacing: 2px; color: #f2c94c; line-height: 1.25; }
+  .label { font-size: 12px; letter-spacing: 2px; color: #9aa3b2; margin-bottom: 2px; }
+  .dim { color: #9aa3b2; }
+  .good { color: #7dc383; }
+  .warn { color: #e5534b; }
+  .clue { color: #7dd3fc; }
+  #encounter { border: 1px solid #2c3448; padding: 10px 12px; background: #141824; }
+  #encounter.open { border-color: #e5534b; background: #221418; }
+  #log { border-top: 1px solid #2c3448; padding-top: 8px; color: #c8cdd8; }
+  #help { font-size: 12px; color: #9aa3b2; }
+  #credits { font-size: 12px; color: #9aa3b2; border-top: 1px solid #2c3448; padding-top: 8px; }
+  #overlay {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(10, 13, 19, 0.82); z-index: 10;
+  }
+  #overlay .panel {
+    background: #181d29; border: 1px solid #f2c94c; padding: 28px 36px; max-width: 640px;
+    text-align: center; box-shadow: 0 0 60px rgba(0,0,0,0.8);
+  }
+  #overlay h1 { margin: 0 0 12px; font-size: 34px; letter-spacing: 4px; color: #f2c94c; line-height: 1.2; }
+  #overlay p { margin: 10px 0; font-size: 15px; line-height: 1.55; }
+  #overlay .cta { color: #f2c94c; font-size: 17px; }
+  #overlay .credits { font-size: 12px; color: #9aa3b2; }
+  /* Map glyph colours */
+  .t-wall { color: #6b7280; } .t-floor { color: #3a4152; } .t-water { color: #4f9fd8; }
+  .t-high { color: #c9a86a; } .t-brush { color: #5d8a4f; } .t-snow { color: #dfe9f5; }
+  .t-chasm { color: #8a5a3b; } .t-relic { color: #f2c94c; font-weight: bold; }
+  .t-shrine { color: #c792ea; font-weight: bold; } .t-clue { color: #7dd3fc; font-weight: bold; }
+  .t-gear { color: #7dc383; font-weight: bold; } .t-player { color: #ffd94d; font-weight: bold; }
+  .t-enemy { color: #e5534b; font-weight: bold; } .t-beast { color: #ff7a45; font-weight: bold; }
+  /* Read aloud, never shown: the status line screen readers announce. */
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="left">
+    <pre id="map" aria-label="The mountain pass, drawn in ASCII"></pre>
+    <div id="caption">@ you &nbsp;·&nbsp; # rock &nbsp;·&nbsp; . trail &nbsp;·&nbsp; ~ river &nbsp;·&nbsp; ^ high ground &nbsp;·&nbsp; % brush &nbsp;·&nbsp; * snow &nbsp;·&nbsp; X gap &nbsp;·&nbsp; ? clue &nbsp;·&nbsp; $ relic &nbsp;·&nbsp; ! shrine &nbsp;·&nbsp; w/b/s/B beasts</div>
+  </div>
+  <div id="side">
+    <h1>WHEN THE<br>MOUNTAIN CALLS</h1>
+    <div id="meta"></div>
+    <div id="quest"></div>
+    <div id="gear"></div>
+    <div id="stats"></div>
+    <div id="encounter"></div>
+    <div id="log"></div>
+    <div id="help">Move: arrows / WASD / HJKL &nbsp;·&nbsp; E examine &nbsp;·&nbsp; R eat a ration &nbsp;·&nbsp; . wait &nbsp;·&nbsp; P pause<br>In a fight: A attack · T throw a stone · D step back · B brace</div>
+    <div id="credits">Original ASCII roguelike · every glyph drawn in plain text by the game itself · no external art · MIT</div>
+  </div>
+</div>
+<div id="overlay"></div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
